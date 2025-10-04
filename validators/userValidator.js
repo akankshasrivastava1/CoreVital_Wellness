@@ -1,0 +1,26 @@
+const Joi = require('joi');
+
+const registerSchema = Joi.object({
+  name: Joi.string().min(2).max(50).required(),
+  email: Joi.string().email().required(),
+  password: Joi.string().min(6).max(128).required(),
+});
+
+// Middleware for validation
+const validateBody = (schema) => {
+  return (req, res, next) => {
+    const { error, value } = schema.validate(req.body, { abortEarly: false });
+    if (error) {
+      // format Joi errors
+      const details = error.details.map(d => d.message);
+      return res.status(422).json({ success: false, errors: details });
+    }
+    req.body = value; // sanitized value
+    next();
+  };
+};
+
+module.exports = {
+  registerSchema,
+  validateBody,
+};
