@@ -16,6 +16,7 @@ const validateAppointment = (req, res, next) => {
   console.log('Validating appointment data...', req.body);
   const { error, value } = appointmentSchema.validate(req.body, { abortEarly: false });
   if (error) {
+     console.log('Validating appointment data error', error.details);
     return res.status(422).json({ success: false, errors: error.details.map(d => d.message) });
   }
   req.body = value;
